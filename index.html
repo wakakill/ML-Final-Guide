@@ -125,6 +125,9 @@ select{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px so
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--sea);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.s{opacity:1}
 .note{font-size:13px;color:var(--mute)}
+.fnav{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin:10px 0}.fnav .btn{flex:none;white-space:nowrap;min-height:40px;padding:8px 14px;font-size:14px}
+.ftab td.fx{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:var(--soft);white-space:normal}
+.ftab td{overflow-wrap:anywhere}@media(min-width:601px){.fnav{flex-wrap:wrap}.ftab td:first-child{width:18%}.ftab td.fx{width:32%}}
 .tbox{position:fixed;top:14px;right:16px;z-index:30;background:var(--pink);color:#fff;font-weight:700;padding:10px 16px;border-radius:12px;font-variant-numeric:tabular-nums;box-shadow:0 6px 20px rgba(0,0,0,.25)}.tbox.over{background:#c0392b}
 @media(max-width:900px){.tbox{top:auto;bottom:16px}}
 @media(max-width:900px){
@@ -906,6 +909,103 @@ PAGES["themes"] = {title:"Repeating questions", group:"Past papers", html:`
 <tr><td>Overfitting from a results table</td><td>Q5e</td><td>—</td><td>4</td><td><a href="#c9-build">Ch9</a></td></tr></table>
 <div class="key">Jan 2025 had a different style (Naive Bayes calculation, RL formulation, MLP forward pass, Docker, CNN pipeline). Prepare those too in case the setter switches back.</div>
 `};
+
+/* Formula sheet page */
+const FORMULAS = [
+ ["Ch 2–4 · Data preparation & scaling", [
+  ["Mean", "μ = Σx / N", "Average of all values", "1, 2, 6 → 9/3 = 3"],
+  ["Population variance / SD", "σ² = Σ(x − μ)² / N · σ = √σ²", "Divide by N (sklearn StandardScaler, calculator σx)", "Video views → σ = 6974.5"],
+  ["Sample variance / SD", "s² = Σ(x − x̄)² / (N − 1)", "Divide by N − 1 when data are a sample (calculator sx)", "Video views → s = 7640.2"],
+  ["Z-score (standardisation)", "z = (x − μ) / σ", "Mean 0, SD 1, unbounded", "μ 40, σ 14.14, x 45 → 0.354"],
+  ["Min–max scaling", "x′ = (x − min) / (max − min)", "Range [0, 1]; outlier-sensitive", "min 20, max 60, x 45 → 0.625"],
+  ["Robust scaling", "x′ = (x − median) / IQR, IQR = Q3 − Q1", "Resistant to outliers", "Q1 10, med 15, Q3 40, x 40 → 0.833"],
+  ["Quartile position (linear)", "position = 1 + (n − 1)·p, then interpolate", "p = 0.25 (Q1), 0.5 (median), 0.75 (Q3); sorted data", "n = 6, Q1 at 2.25 → 5 + 0.25(25 − 5) = 10"],
+  ["Median (even n)", "(middle₁ + middle₂) / 2", "Sort first", "1, 5, 25, 300, … → (25 + 300)/2 = 162.5"],
+  ["Variance of a binary feature", "Var = p(1 − p)", "p = share of 1s; used with VarianceThreshold", "p 0.3 → 0.21"],
+  ["Fixed-width binning", "bin = floor(x / width)", "Equal-width intervals", "age 37, width 10 → 3"],
+  ["Log transform", "x′ = log_b(x) (or log(1 + x) for counts)", "Reduces right skew", "1,000 / 1,000,000 → 3 / 6 (base 10)"],
+  ["Grayscale", "Y = 0.2125R + 0.7154G + 0.0721B", "RGB pixel → one intensity", "(0.8, 0.5, 0.2) → 0.542"]
+ ]],
+ ["Ch 3 · Text features", [
+  ["Term frequency", "tf(t, d) = count of t in d", "Raw count (lecture version)", "'delay' ×3 → tf = 3"],
+  ["Inverse document frequency", "idf(t) = ln(N / df(t))", "N = documents, df = documents containing t", "N 3, df 2 → 0.405; df = N → 0"],
+  ["TF-IDF", "tfidf = tf × idf", "High = frequent here, rare elsewhere", "tf 3, idf 0.693 → 2.079"],
+  ["Smoothed idf (scikit-learn)", "idf = ln((1 + N)/(1 + df)) + 1", "State it if you use it", "—"],
+  ["Cosine similarity", "cos θ = (A·B) / (‖A‖ ‖B‖)", "1 = same direction, 0 = unrelated", "A (1,1), B (1,0) → 1/√2 = 0.707"]
+ ]],
+ ["Ch 5 · Supervised learning", [
+  ["Euclidean distance", "d = √[(x₂ − x₁)² + (y₂ − y₁)²]", "KNN, k-means; scale features first", "(2,3)–(5,7) → 5"],
+  ["Manhattan distance", "d = |x₂ − x₁| + |y₂ − y₁|", "Grid-like distance", "(2,3)–(5,7) → 7"],
+  ["KNN prediction", "class = majority of k nearest; value = mean of k nearest", "k odd for two classes", "Pass, Pass, Fail → Pass"],
+  ["Simple linear regression", "ŷ = mx + c", "m slope, c intercept", "5(6) + 40 = 70"],
+  ["Multiple regression", "ŷ = c + m₁x₁ + m₂x₂ + …", "Several predictors", "—"],
+  ["Residual", "e = y − ŷ", "OLS minimises Σe²", "—"],
+  ["Sigmoid (logistic)", "σ(z) = 1 / (1 + e⁻ᶻ)", "Output 0–1; class 1 if ≥ 0.5", "z 0.4 → 0.599"],
+  ["Gini impurity (one node)", "Gini = 1 − Σpᵢ²", "0 pure, 0.5 = 50/50 (two classes)", "(5, 1) → 1 − (5/6)² − (1/6)² = 0.278"],
+  ["Weighted Gini (split)", "Σ (nₖ / N) × Giniₖ", "Choose the lowest", "(6/10)(0.278) + (4/10)(0.375) = 0.317"],
+  ["Bayes' theorem", "P(C|X) = P(X|C)·P(C) / P(X)", "Posterior = likelihood × prior / evidence", "—"],
+  ["Naive Bayes score", "P(C) × P(x₁|C) × P(x₂|C) × …", "Compare scores; P(X) cancels", "0.6 × 5/6 × 4/6 = 0.333"],
+  ["Normalised posterior", "P(C₁|X) = score₁ / (score₁ + score₂)", "Turns scores into %", "0.333/(0.333 + 0.075) = 0.816"],
+  ["Prior / likelihood", "P(C) = n_C / N · P(x|C) = count(x in C) / n_C", "Divide by class size, not N", "5/6, not 5/10"],
+  ["Laplace smoothing", "P(x|C) = (count + 1) / (n_C + k)", "k = number of possible values (2 for binary)", "0 of 4 → 1/6"],
+  ["Random forest (regression)", "ŷ = (1/T) Σ ŷₜ", "Average of T trees; classification = majority vote", "120, 135, 128 → 127.7"],
+  ["SVM hyperplane", "w·x + b = 0", "Maximise the margin; C = error penalty", "—"]
+ ]],
+ ["Ch 5 & 8 · Neural networks", [
+  ["Neuron", "z = Σ wᵢxᵢ + b, a = f(z)", "Weighted sum + bias, then activation", "x (1,0,1), w (0.4,−0.6,0.2), b −0.1 → σ(0.5) = 0.622"],
+  ["ReLU", "f(z) = max(0, z)", "Hidden layers", "−3 → 0"],
+  ["Tanh", "f(z) = (eᶻ − e⁻ᶻ)/(eᶻ + e⁻ᶻ)", "Range −1 to 1", "0.6 → 0.537"],
+  ["Softmax", "softmax(zₖ) = e^zₖ / Σ e^zⱼ", "Multi-class output; sums to 1", "2, 1, 0 → 0.665, 0.245, 0.090"],
+  ["Gradient-descent update", "W_new = W_old − η · ∂L/∂W", "η = learning rate", "—"],
+  ["Dense-layer parameters", "(inputs × neurons) + neurons", "+1 bias per neuron", "3072 × 100 + 100 = 307,300"],
+  ["RNN hidden state", "hₜ = tanh(Wₓxₜ + Wₕhₜ₋₁ + b)", "Same weights at every step", "0.4 + 0.1 + 0.1 → tanh(0.6) = 0.537"],
+  ["LSTM gates", "fₜ, iₜ, oₜ = σ(W·xₜ + U·hₜ₋₁ + b); c̃ₜ = tanh(…)", "Forget / input / output gates (0–1)", "—"],
+  ["LSTM cell state", "cₜ = fₜ⊙cₜ₋₁ + iₜ⊙c̃ₜ", "Long-term memory", "0.9(0.8) + 0.6(0.5) = 1.02"],
+  ["LSTM output", "hₜ = oₜ ⊙ tanh(cₜ)", "Hidden state passed on", "0.7 × tanh(1.02) = 0.539"],
+  ["Conv / pool output size", "O = (W − K + 2P) / S + 1", "W input, K kernel, P padding, S stride", "(7 − 3)/1 + 1 = 5"],
+  ["Conv parameters", "(K × K × C_in + 1) × filters", "+1 bias per filter", "(3·3·3 + 1) × 16 = 448"],
+  ["Flatten length", "H × W × channels", "Before dense layers", "14 × 14 × 3 = 588"]
+ ]],
+ ["Ch 6 · Unsupervised learning", [
+  ["K-means centroid", "cⱼ = mean of points in cluster j", "Assign → update → repeat", "(10 + 12 + 20)/3 = 14"],
+  ["Support", "sup(X) = transactions containing X / N", "How common", "2/5 = 0.4"],
+  ["Confidence", "conf(X→Y) = sup(X ∪ Y) / sup(X)", "P(Y | X)", "0.5 / 0.625 = 0.8"],
+  ["Lift", "lift = sup(X ∪ Y) / [sup(X)·sup(Y)] = conf / sup(Y)", ">1 positive, 1 independent, <1 negative", "0.8 / 0.625 = 1.28"],
+  ["PCA variance explained", "λₖ / Σλ (cumulate until target)", "λ = eigenvalue", "3.6 + 1.8 + 0.9 of 7.0 → 90%"],
+  ["Pairwise plots", "p(p − 1) / 2", "Why reduce dimensions", "100 variables → 4,950"]
+ ]],
+ ["Ch 7 · Reinforcement learning", [
+  ["Q-learning update", "Q(s,a) ← Q(s,a) + α[r + γ·max Q(s′,a′) − Q(s,a)]", "α learning rate, γ discount", "0 + 0.9[−1 + 0.75(8) − 0] = 4.5"],
+  ["TD target / TD error", "target = r + γ·max Q′ · error = target − Q", "The bracket in the update", "−1 + 6 = 5"],
+  ["Q-value (converged)", "Q(s,a) = r + γ·max Q(s′,a′)", "Value flows back from the goal", "1 + 0.9(15) = 14.5"],
+  ["ε-greedy decay", "ε ← max(ε_min, ε × decay)", "Explore early, exploit later", "1.0 × 0.995 per episode"],
+  ["State-space size", "product of each state dimension", "Q-table rows", "Taxi: 5 × 5 × 5 × 4 = 500"]
+ ]],
+ ["Ch 9 · Evaluation", [
+  ["Accuracy", "(TP + TN) / N", "Balanced classes only", "85/100 = 85%"],
+  ["Precision", "TP / (TP + FP)", "False alarms costly", "30/35 = 85.7%"],
+  ["Recall (sensitivity, TPR)", "TP / (TP + FN)", "Misses costly", "30/40 = 75%"],
+  ["F1 score", "2PR / (P + R) = 2TP / (2TP + FP + FN)", "Imbalanced data", "60/75 = 80%"],
+  ["Specificity", "TN / (TN + FP)", "Recall of negatives", "55/60 = 91.7%"],
+  ["NPV", "TN / (TN + FN)", "Trust in negative predictions", "55/65 = 84.6%"],
+  ["False positive rate", "FP / (FP + TN) = 1 − specificity", "ROC x-axis", "5/60 = 8.3%"],
+  ["MAE", "Σ|y − ŷ| / n", "Original units", "errors −2, 2, −3 → 2.33"],
+  ["MSE", "Σ(y − ŷ)² / n", "Punishes big errors", "(4 + 4 + 9)/3 = 5.67"],
+  ["RMSE", "√MSE", "Back in original units", "√5.67 = 2.38"],
+  ["MAPE", "(100/n) Σ|(y − ŷ)/y|", "Percentage; fails if y = 0", "(20 + 10 + 10)/3 = 13.33%"],
+  ["R²", "1 − SSE/SST, SSE = Σ(y − ŷ)², SST = Σ(y − ȳ)²", "1 perfect, 0 = mean baseline", "1 − 2/8 = 0.75"],
+  ["Silhouette", "s = (b − a) / max(a, b)", "a own-cluster distance, b nearest other; −1 to +1", "(5 − 2)/5 = 0.6"],
+  ["V-measure", "2HC / (H + C)", "H homogeneity, C completeness", "2(0.9)(0.8)/1.7 = 0.847"],
+  ["Calinski–Harabasz", "[Tr(B)/(k − 1)] / [Tr(W)/(N − k)]", "Higher = compact, separated", "—"],
+  ["Grid-search fits", "combinations × folds", "Cost of exhaustive tuning", "3 × 3 × 4 = 36 × 5 folds = 180"]
+ ]]
+];
+PAGES["formulas"] = {title:"Formula sheet", group:"Exam prep", html:
+  '<p class="lead">Every formula from the slides, Test 2 and the past papers, with what the symbols mean and a worked number you can check yourself against. Write the formula first in the exam — it earns marks even if the arithmetic slips.</p>' +
+  '<div class="scroll fnav">' + FORMULAS.map((g, i) => '<a class="btn" href="#formulas" data-jump="fg' + i + '">' + g[0].split(' · ')[1] + '</a>').join('') + '</div>' +
+  FORMULAS.map((g, i) => '<h3 id="fg' + i + '">' + g[0] + '</h3><table class="stack ftab"><tr><th>Name</th><th>Formula</th><th>Meaning / when to use</th><th>Example</th></tr>' +
+    g[1].map(r => '<tr><td><b>' + r[0] + '</b></td><td class="fx">' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>').join('') + '</table>').join('')
+};
 
 const DRILLS = [
  {t:"Scaling · z-score", q:"Exam scores have μ = 62, σ = 8. Standardise x = 74 and x = 50.", a:"z = (74 − 62)/8 = <b>1.5</b>; z = (50 − 62)/8 = <b>−1.5</b>."},
@@ -1697,7 +1797,7 @@ const save = () => { try { localStorage.setItem("mlg-done", JSON.stringify([...d
 let openCh = new Set();
 const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("s"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("s"), 1600); };
 
-const PREP = [["home","Home"],["priority","Priority map"],["formula","How to answer"],["cheat","Master cheat sheet"],["traps","Dangerous confusions"],["calcs","Calculation drills"],["quiz","Practice quiz"],["p-mock","Mock 1 · calculation focus"],["p-mock2","Mock 2 · past-paper format"]];
+const PREP = [["home","Home"],["priority","Priority map"],["formula","How to answer"],["cheat","Master cheat sheet"],["formulas","Formula sheet"],["traps","Dangerous confusions"],["calcs","Calculation drills"],["quiz","Practice quiz"],["p-mock","Mock 1 · calculation focus"],["p-mock2","Mock 2 · past-paper format"]];
 const PP = [["themes","Repeating questions"],...PAPERS.filter(p=>!p.mock).map(p => [p.id, p.title.replace(" paper","")])];
 const order = [...PREP.map(x=>x[0]), ...PP.map(x=>x[0]), ...LESSONS.map(l=>l.id)];
 
@@ -1821,6 +1921,7 @@ document.addEventListener("click", e => {
   if(t.classList.contains("chh")){ const n=+t.dataset.ch; openCh.has(n)?openCh.delete(n):openCh.add(n); navHTML($("#search").value); return; }
   if(t.id==="tick"){ const id=t.dataset.id; if(done.has(id)){done.delete(id);toast("Marked as not done");} else {done.add(id);toast("Lesson done");} save(); render(); return; }
   if(t.id==="qch"){ Z.ch = t.dataset.ch; return; }
+  if(t.dataset.jump){ e.preventDefault(); const el=document.getElementById(t.dataset.jump); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); return; }
   if(t.id==="tstart"){ TM.end=Date.now()+3*3600*1000; clearInterval(TM.h); TM.h=setInterval(tick,1000); tick(); document.querySelectorAll('details.ans').forEach(d=>d.open=false); render(); toast('Timer started — good luck'); return; }
   if(t.id==="tstop"){ TM.end=null; clearInterval(TM.h); tick(); render(); return; }
   if(t.id==="openall"||t.id==="closeall"){ document.querySelectorAll("details.ans").forEach(d=>d.open = t.id==="openall"); return; }
